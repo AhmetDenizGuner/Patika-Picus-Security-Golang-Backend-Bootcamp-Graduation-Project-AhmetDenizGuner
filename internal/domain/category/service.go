@@ -4,6 +4,7 @@ import (
 	"errors"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/csv"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/pagination"
+	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/paths"
 	"gorm.io/gorm"
 	"log"
 	"strconv"
@@ -100,6 +101,11 @@ func (service *CategoryService) InsertSampleData() {
 
 	if !tableExist {
 
+		csvPath, err := paths.Find("resources/category.csv")
+		if err != nil {
+			log.Fatalf("Sample data cannot be found. %v", err)
+		}
+
 		//TABLE MIGRATION
 		service.repository.MigrateTable()
 
@@ -108,7 +114,7 @@ func (service *CategoryService) InsertSampleData() {
 		service.repository.Create(rootCategory)
 
 		//read category csv
-		categorySlice, err := csv.ReadCsv("../../resources/category.csv", 1)
+		categorySlice, err := csv.ReadCsv(csvPath, 1)
 
 		if err != nil {
 			log.Println(err)

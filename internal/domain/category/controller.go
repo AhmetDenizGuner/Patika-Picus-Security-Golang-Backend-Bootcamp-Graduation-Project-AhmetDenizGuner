@@ -3,10 +3,12 @@ package category
 import (
 	"fmt"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/pagination"
+	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/paths"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/shared"
 	"github.com/gin-gonic/gin"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strings"
 )
 
@@ -96,7 +98,17 @@ func (c *CategoryController) AddCategoryFromCSV(g *gin.Context) {
 		return
 	}
 	//save file
-	err = g.SaveUploadedFile(file, "../../resources/uploaded"+file.Filename)
+	uploadDir, err := paths.Find("resources/uploaded")
+	if err != nil {
+		log.Println(err.Error())
+		g.JSON(http.StatusInternalServerError, shared.ApiErrorResponse{
+			IsSuccess:    false,
+			ErrorMessage: "File cannot be saved"})
+		g.Abort()
+		return
+	}
+	uploadPath := filepath.Join(uploadDir, file.Filename)
+	err = g.SaveUploadedFile(file, uploadPath)
 	if err != nil {
 		log.Println(err.Error())
 		g.JSON(http.StatusInternalServerError, shared.ApiErrorResponse{
@@ -106,7 +118,7 @@ func (c *CategoryController) AddCategoryFromCSV(g *gin.Context) {
 		return
 	}
 	//add categories
-	err2 := c.categoryService.AddBulkCategory("../../resources/uploaded" + file.Filename)
+	err2 := c.categoryService.AddBulkCategory(uploadPath)
 	if err2 != nil {
 		log.Println(err2.Error())
 		g.JSON(http.StatusBadRequest, shared.ApiErrorResponse{
