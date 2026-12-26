@@ -11,7 +11,7 @@ foo
 
 
 ### ENVIRONMENT VARIABLES ###
-- "ENV" = "local" --> to this auto, you can uncomment line25 in [router.go](internal/api/router.go)
+- "ENV" selects the config file: `config/app.<ENV>.yaml`. If it is not set, "local" is used.
 - You can create own configuration and enviroment varible based on app.local.yaml[here](config/app.local.yaml)
 
 ## Notes

@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	defaultEnv = "local"
+	DefaultEnv = "local"
 )
 
 var cfgReader *configReader

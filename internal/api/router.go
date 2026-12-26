@@ -12,6 +12,7 @@ import (
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/internal/domain/role"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/internal/domain/user"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/internal/middleware"
+	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/paths"
 	redisHelper "github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/redis"
 	"github.com/gin-gonic/gin"
 	"log"
@@ -22,9 +23,15 @@ var AppConfig = &config.Configuration{}
 
 func RegisterHandlers(r *gin.Engine) {
 
-	//os.Setenv("ENV", "local")
+	env := os.Getenv("ENV")
+	if env == "" {
+		env = config.DefaultEnv
+	}
 
-	cfgFile := "../../config/app." + os.Getenv("ENV") + ".yaml"
+	cfgFile, err := paths.Find("config/app." + env + ".yaml")
+	if err != nil {
+		log.Fatalf("Failed to find config file. %v", err)
+	}
 	AppConfig, err := config.GetAllConfigValues(cfgFile)
 	if err != nil {
 		log.Fatalf("Failed to read config file. %v", err.Error())

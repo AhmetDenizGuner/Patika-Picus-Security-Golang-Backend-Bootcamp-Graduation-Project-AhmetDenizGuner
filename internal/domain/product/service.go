@@ -6,6 +6,7 @@ import (
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/internal/domain/category"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/csv"
 	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/pagination"
+	"github.com/AhmetDenizGuner/Patika-Picus-Security-Golang-Backend-Bootcamp-Graduation-Project-AhmetDenizGuner/pkg/paths"
 	"gorm.io/gorm"
 	"log"
 	"strconv"
@@ -182,10 +183,15 @@ func (service *ProductService) InsertSampleData() {
 
 	if !tableExist {
 
+		csvPath, err := paths.Find("resources/products.csv")
+		if err != nil {
+			log.Fatalf("Sample data cannot be found. %v", err)
+		}
+
 		service.repository.MigrateTable()
 
 		//read category csv
-		productSlice, err := csv.ReadCsv("../../resources/products.csv", 1)
+		productSlice, err := csv.ReadCsv(csvPath, 1)
 
 		//Name,StockCode,StockQuantity,Price,Description,CategoryID
 
